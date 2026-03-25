@@ -1,221 +1,178 @@
-<!DOCTYPE html>
-<html lang="pt">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Questionário de Atitudes</title>
-    <!-- https://docs.google.com/forms/d/e/1FAIpQLScaHgkctnb4PyOSwh27LN9octLa4jXaZvYGkqy3MaqCQbUrzg/viewform -->
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            margin: 0;
-            padding: 20px;
-            background-color: #f4f4f4;
-        }
-        h1, h2 {
-            text-align: center;
-            color: #333;
-        }
-        #result {
-            background-color: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
-        }
-        #questionContainer {
-            background-color: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-        }
-        .question {
-            margin-bottom: 15px;
-            transition: opacity 0.5s ease-out;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-        }
-        input[type="radio"] {
-            margin-right: 5px;
-        }
-        .fade-out {
-            opacity: 0;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>persona-lab — Precision tools for reflection</title>
+  <meta name="description" content="A curated set of lightweight tools for self-reflection, language, mood and everyday choices.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/css/base.css">
 </head>
 <body>
-    <h1>Questionário de Atitudes</h1>
-    <div id="result">
-        <h2>Resultados em Tempo Real</h2>
-        <table border="1" cellpadding="10" cellspacing="0">
-          <tr>
-            <th>Atitude</th>
-            <th>Pontuação</th>
-          </tr>
-          <tr>
-            <td>Passividade</td>
-            <td><span id="passividade">0</span></td>
-          </tr>
-          <tr>
-            <td>Agressividade</td>
-            <td><span id="agressividade">0</span></td>
-          </tr>
-          <tr>
-            <td>Manipulação</td>
-            <td><span id="manipulacao">0</span></td>
-          </tr>
-          <tr>
-            <td>Assertividade</td>
-            <td><span id="assertividade">0</span></td>
-          </tr>
-          <tr>
-            <td colspan="2">Atitude dominante: <strong><span id="dominantAttitude"></strong></td>
-          </tr>
-        </table>
-    </div>
-    <div id="questionContainer"></div>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong>persona-lab</strong>
+          <small>curated reflective tools</small>
+        </span>
+      </a>
 
-    <script>
-        const questions = [
-            "Sinto-me mal quando tenho de recusar alguma coisa ou dizer que não.",
-            "Estou seguro dos meus direitos e sei defendê-los sem interferir nos dos outros.",
-            "Sou uma pessoa prudente, não me entrego facilmente se não conheço bem uma pessoa.",
-            "Sou uma pessoa autoritária e decidida.",
-            "De uma maneira geral, penso que é melhor agir por interposta pessoa do que diretamente.",
-            "Sou direto! Digo aos outros aquilo que penso e não tenho receio de os criticar, doa a quem doer.",
-            "Não ouso dar a minha opinião diante de um grupo ou numa reunião de trabalho.",
-            "Dou a minha opinião desapaixonadamente, mesmo que contrarie a opinião geral.",
-            "Num debate, observo e estou atento ao que está à minha volta para poder definir a minha estratégia.",
-            "Censuram-me muitas vezes por ter espírito de contradição.",
-            "Tenho dificuldade em escutar os outros.",
-            "Tento estar por dentro de todos os meandros porque isso, mais tarde, pode vir a ser-me útil.",
-            "Em geral, consideram-me bastante hábil nas relações com os outros.",
-            "Tenho confiança nas pessoas que me rodeiam.",
-            "Não ouso pedir ajuda, tenho medo que me julguem incapaz ou incompetente.",
-            "Tenho dificuldade em decidir quando tenho de fazer qualquer coisa pouco habitual.",
-            "Sou um falso calmo: quando me enervo faço, muitas vezes, rir os outros.",
-            "Sinto-me à vontade com as pessoas que me rodeiam, tanto em grupo como nas relações face a face.",
-            "Utilizo muitas vezes à comédia para fazer rir os outros.",
-            "Corto, muitas vezes, a palavra aos outros sem me dar conta disso.",
-            "Gosto de dar a última palavra e de impor o meu ponto de vista.",
-            "Sei o que é preciso ver e quando é preciso fazer, isso é importante para se ser bem sucedido.",
-            "Regulo os desacordos procurando um compromisso realista que satisfaça as duas partes.",
-            "Prefiro agir francamente sem esconder as minhas intenções.",
-            "Deixo muitas vezes para mais tarde aquilo que tenho para fazer.",
-            "Digo muitas vezes: \"É-me indiferente! Como queiras!\".",
-            "Apresento-me tal como sou, sem complexos.",
-            "É preciso fazerem muito para me intimidarem.",
-            "Meto medo aos outros para me impor.",
-            "Quando \"me levam à certa\" uma vez, espero a próxima ocasião para me vingar.",
-            "De uma maneira geral, exagero os factos, caricaturo as situações para obter o que quero.",
-            "Sou um \"fura-vidas\"; sei tirar partido do sistema.",
-            "Sinto-me bem comigo mesmo e com os outros.",
-            "Sei exprimir os meus pontos de vista sem excessos, de forma a fazer-me entender.",
-            "Tenho a preocupação de não incomodar os outros.",
-            "Tenho dificuldade em tomar partido e fazer opções.",
-            "No seio de um grupo, não gosto de ser o único a exprimir uma opinião.",
-            "Não tenho medo de falar em público.",
-            "A vida é uma \"selva\" e cada um de nós tem de aprender a defender-se e a lutar. Só assim é possível sobreviver.",
-            "Gosto de desafios, de riscos, mesmo que sejam excessivos.",
-            "Sou bastante hábil a evitar conflitos.",
-            "Gosto de \"pôr as cartas na mesa\" para obter a confiança das pessoas.",
-            "Tenho boas capacidades de escuta e de atenção.",
-            "Quando decido uma coisa levo-a até ao fim, apesar dos imprevistos.",
-            "Exprimo sem reticências aquilo que sinto.",
-            "Tenho jeito \"para levar as pessoas\" a aderir às minhas ideias, sou um persuasivo.",
-            "Cumprimentos, sorrisos, lisonjas são um bom meio de se obter o que se pretende.",
-            "Tenho dificuldade em controlar o tempo em que estou a usar da palavra.",
-            "Sei lidar bem a ironia mordaz.",
-            "Sou prestável e tenho uma vida simples; por vezes até me deixo explorar.",
-            "Gosto mais de observar do que de participar.",
-            "Não gosto de estar na primeira linha, prefiro papéis secundários.",
-            "Tenho por hábito não me comparar aos outros.",
-            "Penso que é mau revelar muito rapidamente as minhas intenções.",
-            "Choco muitas vezes os outros com as minhas atitudes.",
-            "Se não tivesse aprendido a defender-me já teria sido devorado.",
-            "É mais fácil obter aquilo que se quer escondendo os objetivos do que revelando as intenções.",
-            "Sou capaz de analisar uma situação sem me deixar influenciar por ressentimentos ou ideias preconcebidas.",
-            "Não consigo resolver um problema sem procurar as suas causas profundas.",
-            "Não gosto de ficar mal visto"
-        ];
+      <nav class="topnav" aria-label="Primary">
+        <a href="./social-attitude/">Social Attitude</a>
+        <a href="./bio-generator/">Bio Generator</a>
+        <a href="./mood-check/">Mood Check</a>
+        <a href="./decision-wheel/">Decision Wheel</a>
+        <a href="./name-ideas/">Name Ideas</a>
+      </nav>
+    </header>
 
-        const attitudeScores = {
-            passividade: [1, 7, 15, 16, 17, 25, 26, 35, 36, 37, 50, 51, 52, 59, 60],
-            agressividade: [4, 6, 10, 11, 20, 21, 28, 29, 30, 39, 40, 48, 49, 55, 56],
-            manipulacao: [3, 5, 9, 12, 13, 19, 22, 31, 32, 41, 42, 46, 47, 54, 57],
-            assertividade: [2, 8, 14, 18, 23, 24, 27, 33, 34, 38, 43, 44, 45, 53, 58]
-        };
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Precision, restraint, clarity</p>
+          <h1>Light tools for reflection, language and everyday choices.</h1>
+          <p class="lead">
+            persona-lab is a small collection of carefully presented interactive tools.
+            It is designed to feel calm, selective and structured — more like a private
+            clinic than a noisy content farm.
+          </p>
 
-        let currentQuestionIndex = 0;
-        const scores = {
-            passividade: 0,
-            agressividade: 0,
-            manipulacao: 0,
-            assertividade: 0
-        };
+          <div class="hero-actions">
+            <a class="button button-primary" href="./social-attitude/">Open first tool</a>
+            <a class="button button-secondary" href="#catalog">Browse catalog</a>
+          </div>
+        </div>
 
-        function showQuestion() {
-            if (currentQuestionIndex >= questions.length) {
-                document.getElementById('questionContainer').innerHTML = "<h2>Questionário concluído!</h2>";
-                return;
-            }
+        <aside class="hero-panel" aria-label="Lab summary">
+          <div class="panel-card">
+            <p class="panel-label">Current scope</p>
+            <ul class="panel-list">
+              <li>Self-reflection</li>
+              <li>Language & identity</li>
+              <li>Mood & state</li>
+              <li>Simple decisions</li>
+            </ul>
+          </div>
 
-            const questionContainer = document.getElementById('questionContainer');
-            questionContainer.innerHTML = `
-                <div class="question">
-                    <p>${currentQuestionIndex + 1}. ${questions[currentQuestionIndex]}</p>
-                    <label>
-                        <input type="radio" name="q${currentQuestionIndex}" value="true"> Verdadeiro
-                    </label>
-                    <label>
-                        <input type="radio" name="q${currentQuestionIndex}" value="false"> Falso
-                    </label>
-                </div>
-            `;
+          <div class="panel-card panel-card-accent">
+            <p class="panel-label">Design intent</p>
+            <p class="panel-text">
+              Quiet, clinical, premium.
+              Minimal motion. No sensory overload. No theatrical promises.
+            </p>
+          </div>
+        </aside>
+      </section>
 
-            const radioButtons = questionContainer.querySelectorAll('input[type="radio"]');
-            radioButtons.forEach(radio => {
-                radio.addEventListener('change', handleAnswer);
-            });
-        }
+      <section class="metrics" aria-label="Service notes">
+        <article class="metric">
+          <span class="metric-value">05</span>
+          <span class="metric-label">Initial utilities</span>
+        </article>
+        <article class="metric">
+          <span class="metric-value">01</span>
+          <span class="metric-label">Hub, many entry points</span>
+        </article>
+        <article class="metric">
+          <span class="metric-value">∞</span>
+          <span class="metric-label">Room for refinement</span>
+        </article>
+      </section>
 
-        function handleAnswer(event) {
-            const answer = event.target.value === 'true';
-            updateScores(currentQuestionIndex + 1, answer);
-            updateResults();
+      <section class="catalog" id="catalog">
+        <div class="section-heading">
+          <p class="section-kicker">Catalog</p>
+          <h2>Available and planned instruments</h2>
+          <p>
+            Each tool is intentionally small. The goal is not to claim absolute truth,
+            but to offer structured prompts for curiosity, self-observation and lightweight use.
+          </p>
+        </div>
 
-            const questionDiv = event.target.closest('.question');
-            questionDiv.classList.add('fade-out');
+        <div class="card-grid">
+          <article class="tool-card">
+            <div class="tool-meta">
+              <span class="tool-tag">Live</span>
+              <span class="tool-index">01</span>
+            </div>
+            <h3>Social Attitude</h3>
+            <p>
+              A compact interaction snapshot focused on behavioural tendencies in everyday social situations.
+            </p>
+            <a class="card-link" href="./social-attitude/">Open tool</a>
+          </article>
 
-            setTimeout(() => {
-                currentQuestionIndex++;
-                showQuestion();
-            }, 500);
-        }
+          <article class="tool-card">
+            <div class="tool-meta">
+              <span class="tool-tag tool-tag-soft">Planned</span>
+              <span class="tool-index">02</span>
+            </div>
+            <h3>Bio Generator</h3>
+            <p>
+              Generate concise bios and identity lines with different tones, from professional to understated.
+            </p>
+            <a class="card-link" href="./bio-generator/">View page</a>
+          </article>
 
-        function updateScores(questionNumber, isTrue) {
-            if (isTrue) {
-                for (let attitude in attitudeScores) {
-                    if (attitudeScores[attitude].includes(questionNumber)) {
-                        scores[attitude]++;
-                    }
-                }
-            }
-        }
+          <article class="tool-card">
+            <div class="tool-meta">
+              <span class="tool-tag tool-tag-soft">Planned</span>
+              <span class="tool-index">03</span>
+            </div>
+            <h3>Mood Check</h3>
+            <p>
+              A brief emotional check-in designed to provide a calm reading of the present moment.
+            </p>
+            <a class="card-link" href="./mood-check/">View page</a>
+          </article>
 
-        function updateResults() {
-            for (let attitude in scores) {
-                document.getElementById(attitude).textContent = scores[attitude];
-            }
-            const dominantAttitude = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
-            document.getElementById('dominantAttitude').textContent = dominantAttitude.charAt(0).toUpperCase() + dominantAttitude.slice(1);
-        }
+          <article class="tool-card">
+            <div class="tool-meta">
+              <span class="tool-tag tool-tag-soft">Planned</span>
+              <span class="tool-index">04</span>
+            </div>
+            <h3>Decision Wheel</h3>
+            <p>
+              A simple and visual helper for low-stakes choices when hesitation becomes friction.
+            </p>
+            <a class="card-link" href="./decision-wheel/">View page</a>
+          </article>
 
-        showQuestion();
-    </script>
+          <article class="tool-card">
+            <div class="tool-meta">
+              <span class="tool-tag tool-tag-soft">Planned</span>
+              <span class="tool-index">05</span>
+            </div>
+            <h3>Name Ideas</h3>
+            <p>
+              Lightweight prompts for names, titles, short labels and small identity concepts.
+            </p>
+            <a class="card-link" href="./name-ideas/">View page</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="positioning">
+        <div class="section-heading narrow">
+          <p class="section-kicker">Positioning</p>
+          <h2>Not a doctrine. Not a diagnosis.</h2>
+          <p>
+            persona-lab does not pretend to define a person completely.
+            It offers compact tools for reflection, language and selective experimentation.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>persona-lab — selective interactive tools for public-facing experimentation.</p>
+    </footer>
+  </div>
+
+
+  <script src="./assets/js/hub.js"></script>
+
 </body>
 </html>
